@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title> BADSHAH — 90-Day Interview Prep</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" hrebtn btn-primaryf="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e1524;--surf:#141d30;--surf2:#1a2539;--line:#24314b;--text:#e2e8f3;--muted:#8794ad;--acc:#5b93ff;--ok:#43b883;--warn:#e0a23b;--bad:#e2655d;
@@ -295,7 +295,8 @@ body.pitch #addTop{display:none}
 </style>
 </head>
 <body class="out">
-<header class="top"><div class="topin">
+<header class="top">
+  <div class="topin">
   <span class="brand">BADSHAH</span><span class="sync" id="sync" role="status"></span>
   <nav aria-label="Main">
     <button data-act="nav" data-view="today">Dashboard</button>
@@ -306,11 +307,11 @@ body.pitch #addTop{display:none}
     <button data-act="nav" data-view="companies">Search by Companies</button>
     <button data-act="nav" data-view="topics">Search by Topic</button>
   </nav>
-  <button class="btn pri sm" id="addTop" data-act="addq">Add question</button>
- <button class="btn btn-primary" id="addTop" data-act="addq"
-    onclick="window.open('https://gulshan4688.github.io/90Days/', '_blank')">
-    Go To Tasks
-</button>
+  <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+      <button class="btn pri sm" id="addTop" data-act="addq">Add question</button>
+      <button class="btn btn-primary" onclick="window.open('https://gulshan4688.github.io/90Days/', '_blank')">Go To Tasks</button>
+  </div>
+  
 </div></header>
 <main id="main" tabindex="-1"></main>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox" id="mbox"></div></div>
