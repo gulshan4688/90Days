@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Today</title>
+<link rel="manifest" href="today-manifest.json">
+<link rel="icon" href="today-192.png">
+<link rel="apple-touch-icon" href="today-192.png">
+<meta name="theme-color" content="#0b7a4b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--green:#0b7a4b;--tint:#e6f4ec;--ink:#17211c;--muted:#5d6a63;--line:#dfe6e2;--red:#b3362c;--amber:#8a5a00;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.in{max-width:640px;margin:auto;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+header{background:var(--green);color:#fff;padding:max(18px,env(safe-area-inset-top)) 0 20px}
+header p{margin:0}
+h1{font-size:30px;line-height:1.15;font-weight:600;margin:2px 0 14px}
+.bar{height:8px;border-radius:4px;background:#ffffff40;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:4px;transition:width .25s}
+#nums{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding-top:16px;padding-bottom:14px}
+#nums div+div{border-left:1px solid var(--line);padding-left:16px}
+#nums dt{font-size:14px;color:var(--muted)}
+#nums dd{margin:0;font-size:28px;font-weight:600;line-height:1.2}
+nav{display:flex;border-bottom:1px solid var(--line);gap:4px}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;min-height:46px;padding:0 4px;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--green);border-color:var(--green);font-weight:600}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+input:not([type=checkbox]),select,textarea{background:#fff;border:1px solid #b9c5be;border-radius:10px;min-height:44px;padding:0 12px;width:100%}
+textarea{padding:10px 12px;min-height:76px;resize:vertical;display:block}
+main{padding-bottom:140px}
+h2{font-size:15px;font-weight:600;margin:20px 0 2px;display:flex;justify-content:space-between;align-items:center;min-height:30px}
+h2.late{color:var(--red)}h2.now{color:var(--green)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.tick{flex:none;width:44px;min-height:54px;margin-left:-10px;display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]{appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--green);border-radius:50%;background:#fff center/16px no-repeat;cursor:pointer;flex:none}
+input[type=checkbox]:checked{background-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.t{flex:1;text-align:left;background:none;border:0;padding:9px 0 9px 4px;min-height:54px;overflow-wrap:anywhere}
+.t small{display:block;font-size:14px;color:var(--muted)}
+.done .t>span{color:var(--muted);text-decoration:line-through}
+.late small b{color:var(--red)}small b{font-weight:500}.p3{color:var(--red)}.p2{color:var(--amber)}
+.empty{color:var(--muted);padding:26px 0;margin:0}
+.lnk{background:none;border:0;color:var(--green);font-weight:600;min-height:44px;padding:0 2px;text-decoration:underline;text-underline-offset:3px}
+.btn{min-height:46px;border-radius:10px;border:1px solid #b9c5be;background:#fff;padding:0 16px}
+.go{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+#add{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:10px 0 max(10px,env(safe-area-inset-bottom));z-index:2}
+#add .in{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+#add select{width:auto;padding:0 6px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;color:var(--muted);font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tint);border:1px solid var(--green);border-radius:10px;padding:2px 14px;display:flex;gap:14px;align-items:center;min-height:46px;z-index:3;width:max-content;max-width:calc(100vw - 32px)}
+#setup{background:var(--tint);border-radius:12px;padding:14px 16px;margin-top:14px}
+#setup p{margin:0 0 8px}#setup textarea{font:13px/1.4 ui-monospace,Consolas,monospace;height:110px;margin-bottom:10px}
+dialog{border:0;border-radius:16px;padding:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#17211c66}
+dialog form,#login{display:grid;gap:12px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--muted)}label.f>*{font-size:16px;color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:6px}
+.acts{display:flex;gap:8px}.acts .del{margin-right:auto;color:var(--red)}
+#login{max-width:420px;margin:0 auto;padding-top:26px}#login p{margin:0}.err{color:var(--red)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in"><p id="date"></p><h1 id="head">Today</h1><div class="bar" id="bar" role="progressbar" aria-label="Today's tasks done" aria-valuemin="0" aria-valuemax="100"><i></i></div></div></header>
+
+<section id="app" hidden>
+  <dl id="nums" class="in"><div><dt>Done today</dt><dd id="nDay">0</dd></div><div><dt id="lYear">Done this year</dt><dd id="nYear">0</dd></div><div><dt>Pending</dt><dd id="nPend">0</dd></div></dl>
+  <main class="in">
+    <nav id="tabs" aria-label="Task views"><button data-v="today">Today</button><button data-v="next">Upcoming</button><button data-v="all">Pending</button><button data-v="done">Done</button></nav>
+    <div class="tools"><input id="q" type="search" placeholder="Search tasks" aria-label="Search tasks"><select id="list" aria-label="Show list"></select></div>
+    <div id="setup" hidden><p><b>One-time setup.</b> Your tasks are saved on this device for now. To save them to your account, open Supabase, choose SQL Editor, paste this and click Run. It adds one new table and doesn't touch your existing ones.</p><textarea id="sql" readonly aria-label="Setup SQL"></textarea><button class="btn go" id="copy">Copy SQL</button> <button class="btn" id="retry">I ran it, check again</button></div>
+    <div id="tasks"></div>
+    <footer><span id="sync" role="status"></span><a class="lnk" style="line-height:44px" href="./">Open DSA tracker</a></footer>
+  </main>
+  <form id="add"><div class="in"><input id="new" maxlength="500" placeholder="Add a task" aria-label="New task" autocomplete="off" enterkeyhint="done"><select id="when" aria-label="When"><option value="0">Today</option><option value="1">Tomorrow</option><option value="">No date</option></select><button class="btn go">Add</button></div></form>
+</section>
+
+<form id="login" class="in" hidden><p>Sign in with the same email and password as your DSA tracker.</p>
+  <label class="f">Email<input id="email" type="email" autocomplete="username" required></label>
+  <label class="f">Password<input id="pw" type="password" autocomplete="current-password" required></label>
+  <button class="btn go">Sign in</button><p id="lerr" class="err" role="alert"></p></form>
+
+<dialog id="dlg" aria-label="Edit task"><form method="dialog">
+  <label class="f">Task<input id="eTitle" maxlength="500" required></label>
+  <div class="g2"><label class="f">Date<input id="eDue" type="date"></label>
+  <label class="f">Priority<select id="ePri"><option value="0">None</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option></select></label>
+  <label class="f">Repeat<select id="eRep"><option value="none">Never</option><option value="daily">Every day</option><option value="weekdays">Mon to Fri</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></label>
+  <label class="f">List<input id="eList" list="lists" maxlength="60" placeholder="Work, Home…"><datalist id="lists"></datalist></label></div>
+  <div><label class="f" for="eStep">Steps</label><div id="steps"></div><div class="step" style="grid-template-columns:minmax(0,1fr) auto"><input id="eStep" maxlength="300" placeholder="Add a step" enterkeyhint="done"><button type="button" class="btn" id="stepAdd">Add</button></div></div>
+  <label class="f">Notes<textarea id="eNotes" maxlength="5000"></textarea></label>
+  <div class="acts"><button type="button" class="btn del" id="eDel">Delete</button><button type="button" class="btn" id="eCancel">Cancel</button><button class="btn go" value="save">Save</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button class="lnk" id="undo">Undo</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<script>
+(()=>{
+'use strict';
+/* ---------- Supabase: same project, key and sign-in as index.html ----------
+   This page reads and writes ONE table, today_tasks. It never touches the DSA tracker's tables. */
+const SUPABASE_URL='https://opwnqhbkokaofuvvsunj.supabase.co';
+const SUPABASE_KEY='sb_publishable_Y1wgXCV00IWBgNnjcESlzA_qeivts-1';
+const TABLE='today_tasks';
+const SQL=`-- Adds ONE new table for the Today page. No existing table is read or changed. Safe to run again.
+create table if not exists public.today_tasks (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null,
+  notes text not null default '',
+  due_on date,
+  priority smallint not null default 0,
+  list text not null default '',
+  repeats text not null default 'none',
+  steps jsonb not null default '[]'::jsonb,
+  done_on date,
+  next_id uuid,
+  deleted boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists today_tasks_user on public.today_tasks (user_id);
+alter table public.today_tasks enable row level security;
+drop policy if exists "today_tasks own rows" on public.today_tasks;
+create policy "today_tasks own rows" on public.today_tasks for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+grant select, insert, update, delete on public.today_tasks to authenticated;
+`;
+const COLS='id,title,notes,due_on,priority,list,repeats,steps,done_on,next_id,deleted,created_at,updated_at';
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());   // the device's local date
+const plus=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d);};
+const fmt=s=>s===today()?'Today':s===plus(today(),1)?'Tomorrow':s===plus(today(),-1)?'Yesterday':pd(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',...(s.slice(0,4)!==today().slice(0,4)&&{year:'numeric'})});
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const uuid=()=>crypto.randomUUID();
+
+/* ---------- tasks: saved on the device first, then synced ---------- */
+let sb=null,uid=null,T={},dirty=new Set(),view='today',limit=100,shown='';
+const key=()=>'today-tasks:'+uid;
+function readLocal(){let d={};try{d=JSON.parse(store.get(key()))||{};}catch(e){}T=d.tasks||{};dirty=new Set(d.dirty||[]);}
+function writeLocal(){if(!store.set(key(),JSON.stringify({tasks:T,dirty:[...dirty]})))toast('This device is out of storage space.');}
+function put(t){t.updated_at=new Date().toISOString();T[t.id]=t;dirty.add(t.id);}
+function commit(){writeLocal();paint();clearTimeout(timer);timer=setTimeout(sync,500);}
+const live=()=>Object.values(T).filter(t=>!t.deleted);
+const make=o=>({id:uuid(),title:'',notes:'',due_on:null,priority:0,list:'',repeats:'none',steps:[],done_on:null,next_id:null,deleted:false,created_at:new Date().toISOString(),...o});
+
+function nextDate(rep,from){
+  const t=today(),base=pd(from);let d=from;
+  for(let i=1;d<=t||d===from;i++){
+    if(rep==='monthly'){const last=new Date(base.getFullYear(),base.getMonth()+i+1,0).getDate();d=iso(new Date(base.getFullYear(),base.getMonth()+i,Math.min(base.getDate(),last)));}
+    else{d=plus(d,rep==='weekly'?7:1);if(rep==='weekdays')while(pd(d).getDay()%6===0)d=plus(d,1);}
+  }
+  return d;
+}
+function setDone(id,on){
+  const t={...T[id]};
+  if(on){
+    t.done_on=today();
+    if(t.repeats!=='none'){const n=make({title:t.title,notes:t.notes,priority:t.priority,list:t.list,repeats:t.repeats,steps:t.steps.map(s=>({...s,done:false})),due_on:nextDate(t.repeats,t.due_on||today())});put(n);t.next_id=n.id;}
+  }else{
+    const n=T[t.next_id];if(n&&!n.done_on&&!n.deleted)put({...n,deleted:true});   // take back the repeat it created
+    t.done_on=null;t.next_id=null;
+  }
+  put(t);
+}
+
+let timer=0,syncing=false,again=false,needSetup=false;
+const say=(s,bad)=>{$('sync').textContent=s;$('sync').className=bad?'err':'';};
+async function ok(q){const {data,error}=await q;if(error)throw error;return data;}
+async function sync(){
+  if(!uid||!sb)return;if(syncing){again=true;return;}
+  syncing=true;again=false;const who=uid;say('Saving…');
+  try{
+    const remote=[];
+    for(let f=0;;f+=1000){const p=await ok(sb.from(TABLE).select(COLS).order('id').range(f,f+999));remote.push(...p);if(p.length<1000)break;}
+    if(uid!==who)return;
+    const seen=new Set();
+    for(const r of remote){seen.add(r.id);const l=T[r.id];
+      if(l&&dirty.has(r.id)&&Date.parse(l.updated_at)>=Date.parse(r.updated_at))continue;   // newer here: keep it
+      T[r.id]=r;dirty.delete(r.id);}
+    for(const id of Object.keys(T))if(!seen.has(id)&&!dirty.has(id))delete T[id];
+    const send=[...dirty].map(id=>T[id]).filter(Boolean);
+    for(let i=0;i<send.length;i+=200){
+      const part=send.slice(i,i+200);
+      await ok(sb.from(TABLE).upsert(part.map(t=>({...Object.fromEntries(COLS.split(',').map(c=>[c,t[c]])),user_id:who}))));
+      if(uid!==who)return;
+      for(const t of part)if(T[t.id]===t)dirty.delete(t.id);
+    }
+    needSetup=false;writeLocal();paint();say('Saved to your account');
+  }catch(e){
+    if(uid!==who)return;
+    const m=e.message||'';writeLocal();
+    if(/^(42P01|PGRST205|42501)$/.test(e.code||'')){needSetup=true;say('Saved on this device only');}
+    else if(!navigator.onLine||/fetch|network|load failed/i.test(m))say('Offline. Saved on this device.');
+    else say('Could not save to your account: '+m,true);
+    paint();
+  }finally{syncing=false;if(again||(uid&&uid!==who))sync();}
+}
+
+/* ---------- drawing ---------- */
+const byNeed=(a,b)=>(a.due_on||'9').localeCompare(b.due_on||'9')||b.priority-a.priority||a.created_at.localeCompare(b.created_at);
+const PRI=['','Low','Medium','High'],REP={daily:'Every day',weekdays:'Mon to Fri',weekly:'Every week',monthly:'Every month'};
+function row(t){
+  const late=!t.done_on&&t.due_on&&t.due_on<today(),m=[];
+  if(t.due_on&&!t.done_on&&(late||view!=='today')&&t.due_on!==today())m.push(`<b>${late?'Due ':''}${fmt(t.due_on)}</b>`);
+  if(t.priority)m.push(`<b class="p${t.priority}">${PRI[t.priority]} priority</b>`);
+  if(t.list)m.push(esc(t.list));
+  if(t.steps.length)m.push(`${t.steps.filter(s=>s.done).length} of ${t.steps.length} steps`);
+  if(REP[t.repeats])m.push(REP[t.repeats]);
+  if(t.notes)m.push('Has notes');
+  return `<li class="${t.done_on?'done':''}${late?' late':''}"><label class="tick"><input type="checkbox" data-id="${esc(t.id)}" ${t.done_on?'checked':''} aria-label="${t.done_on?'Mark not done':'Mark done'}: ${esc(t.title)}"></label><button class="t" data-edit="${esc(t.id)}"><span>${esc(t.title)}</span>${m.length?`<small>${m.join(', ')}</small>`:''}</button></li>`;
+}
+const group=(name,list,cls='',extra='')=>list.length?`<h2 class="${cls}"><span>${name} (${list.length})</span>${extra}</h2><ul>${list.map(row).join('')}</ul>`:'';
+function paint(){
+  const t=today(),year=t.slice(0,4),all=live(),open=all.filter(x=>!x.done_on),done=all.filter(x=>x.done_on);
+  const now=open.filter(x=>x.due_on&&x.due_on<=t).length,dayDone=done.filter(x=>x.done_on===t).length,total=now+dayDone,pc=total?Math.round(dayDone*100/total):0;
+  shown=t;
+  $('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  $('head').textContent=now?`${now} task${now>1?'s':''} for today`:dayDone?'All done for today':'No tasks for today';
+  $('bar').firstElementChild.style.width=pc+'%';$('bar').setAttribute('aria-valuenow',pc);
+  $('nDay').textContent=dayDone;$('lYear').textContent='Done in '+year;$('nYear').textContent=done.filter(x=>x.done_on.startsWith(year)).length;$('nPend').textContent=open.length;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  const names=[...new Set(all.map(x=>x.list).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),sel=$('list'),cur=names.includes(sel.value)?sel.value:'';
+  sel.innerHTML='<option value="">All lists</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');sel.value=cur;sel.hidden=!names.length;
+  $('lists').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  $('setup').hidden=!needSetup;
+  const q=$('q').value.trim().toLowerCase(),hit=x=>(!cur||x.list===cur)&&(!q||(x.title+' '+x.notes+' '+x.list+' '+x.steps.map(s=>s.text).join(' ')).toLowerCase().includes(q));
+  const o=open.filter(hit).sort(byNeed),d=done.filter(hit).sort((a,b)=>b.done_on.localeCompare(a.done_on)||b.updated_at.localeCompare(a.updated_at));
+  const late=o.filter(x=>x.due_on&&x.due_on<t),due=o.filter(x=>x.due_on===t),next=o.filter(x=>x.due_on>t),none=o.filter(x=>!x.due_on);
+  const move='<button class="lnk" data-move>Move to today</button>';
+  let h='';
+  if(view==='today')h=group('Overdue',late,'late',move)+group('Today',due,'now')+group('Done today',d.filter(x=>x.done_on===t));
+  else if(view==='next')for(const day of [...new Set(next.map(x=>x.due_on))])h+=group(fmt(day),next.filter(x=>x.due_on===day));
+  else if(view==='all')h=group('Overdue',late,'late',move)+group('Today',due,'now')+group('Upcoming',next)+group('No date',none);
+  else{const part=d.slice(0,limit);for(const day of [...new Set(part.map(x=>x.done_on))])h+=group(fmt(day),part.filter(x=>x.done_on===day));if(d.length>limit)h+='<button class="lnk" data-more>Show older tasks</button>';}
+  $('tasks').innerHTML=h||`<p class="empty">${q||cur?'No matching tasks here.':{today:'Nothing here yet. Add your first task for today below.',next:'Nothing coming up.',all:'Nothing pending.',done:'Finished tasks will appear here.'}[view]}</p>`;
+}
+
+/* ---------- actions ---------- */
+let undoFn=null,tt=0;
+function toast(m,undo){$('toast').hidden=false;$('toast').firstElementChild.textContent=m;undoFn=undo||null;$('undo').hidden=!undo;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000);}
+$('undo').onclick=()=>{$('toast').hidden=true;if(undoFn){undoFn();commit();}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;limit=100;$('when').value=view==='next'?'1':'0';paint();};
+$('q').oninput=paint;$('list').onchange=paint;
+$('add').onsubmit=e=>{
+  e.preventDefault();const title=$('new').value.trim(),w=$('when').value;if(!title){$('new').focus();return;}
+  put(make({title,list:$('list').value,due_on:w===''?null:plus(today(),+w)}));$('new').value='';$('when').value=view==='next'?'1':'0';commit();
+  if((view==='today'&&w!=='0')||(view==='next'&&w!=='1')||view==='done')toast(w===''?'Added without a date. See Pending.':'Added for '+(w==='0'?'today.':'tomorrow.'));
+};
+$('tasks').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const on=e.target.checked;setDone(id,on);commit();if(on)toast('Done: '+T[id].title.slice(0,40),()=>setDone(id,false));});
+$('tasks').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.edit)edit(b.dataset.edit);
+  else if('more' in b.dataset){limit+=100;paint();}
+  else if('move' in b.dataset){const old=live().filter(x=>!x.done_on&&x.due_on&&x.due_on<today()).map(x=>[x.id,x.due_on]);
+    for(const [id] of old)put({...T[id],due_on:today()});commit();toast(`Moved ${old.length} to today.`,()=>{for(const [id,d] of old)put({...T[id],due_on:d});});}
+};
+let editing=null,steps=[];
+function drawSteps(){$('steps').innerHTML=steps.map((s,i)=>`<div class="step"><input type="checkbox" data-s="${i}" ${s.done?'checked':''} aria-label="Step done"><input data-x="${i}" maxlength="300" value="${esc(s.text)}" aria-label="Step ${i+1}"><button type="button" class="lnk" data-r="${i}">Remove</button></div>`).join('');}
+function edit(id){
+  const t=T[id];editing=id;steps=t.steps.map(s=>({...s}));
+  $('eTitle').value=t.title;$('eDue').value=t.due_on||'';$('ePri').value=t.priority;$('eRep').value=t.repeats;$('eList').value=t.list;$('eNotes').value=t.notes;$('eStep').value='';
+  drawSteps();$('dlg').showModal();
+}
+$('steps').addEventListener('input',e=>{const d=e.target.dataset;if(d.x)steps[d.x].text=e.target.value;if(d.s)steps[d.s].done=e.target.checked;});
+$('steps').onclick=e=>{const r=e.target.dataset.r;if(r){steps.splice(+r,1);drawSteps();}};
+function addStep(){const text=$('eStep').value.trim();if(text){steps.push({text,done:false});$('eStep').value='';drawSteps();}$('eStep').focus();}
+$('stepAdd').onclick=addStep;$('eStep').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addStep();}};
+$('eCancel').onclick=()=>$('dlg').close();
+$('eDel').onclick=()=>{const id=editing;$('dlg').close();put({...T[id],deleted:true});commit();toast('Task deleted.',()=>put({...T[id],deleted:false}));};
+$('dlg').firstElementChild.onsubmit=e=>{
+  const title=$('eTitle').value.trim(),extra=$('eStep').value.trim();if(!title){e.preventDefault();$('eTitle').focus();return;}if(!T[editing])return;if(extra)steps.push({text:extra,done:false});
+  put({...T[editing],title,due_on:$('eDue').value||null,priority:+$('ePri').value,repeats:$('eRep').value,list:$('eList').value.trim(),notes:$('eNotes').value.trim(),steps:steps.map(s=>({text:s.text.trim(),done:!!s.done})).filter(s=>s.text)});
+  commit();
+};
+$('sql').value=SQL;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(SQL);toast('SQL copied.');}catch(e){$('sql').select();toast('Select all and copy it.');}};
+$('retry').onclick=sync;
+
+/* ---------- sign-in, shared with index.html ---------- */
+function open(id){if(uid===id)return;uid=id;store.set('today-user',id);readLocal();$('login').hidden=true;$('app').hidden=false;paint();}
+function signedOut(){uid=null;T={};dirty=new Set();store.del('today-user');if($('dlg').open)$('dlg').close();$('app').hidden=true;$('login').hidden=false;$('head').textContent='Today';$('bar').firstElementChild.style.width=0;}
+$('login').onsubmit=async e=>{
+  e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('lerr').textContent='';
+  try{if(!sb)throw 0;const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});if(error)$('lerr').textContent=error.message;else $('pw').value='';}
+  catch(x){$('lerr').textContent='Could not connect. Check your internet and try again.';}
+  b.disabled=false;
+};
+$('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+const lastUser=store.get('today-user');if(lastUser){open(lastUser);say('Loading…');}
+if(window.supabase){
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{   // deferred: Supabase calls inside this callback can deadlock
+    if(s){const fresh=uid!==s.user.id;open(s.user.id);if(fresh||ev==='INITIAL_SESSION'||ev==='SIGNED_IN')sync();}
+    else if(ev==='SIGNED_OUT'||navigator.onLine||!uid)signedOut();
+    else say('Offline. Saved on this device.');
+  },0));
+}else if(uid)say('Offline. Saved on this device.');else{signedOut();$('lerr').textContent='Could not load. Check your internet and open this page again.';}
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid){paint();sync();}});
+addEventListener('online',sync);
+addEventListener('storage',e=>{if(uid&&e.key===key()){readLocal();paint();}});
+setInterval(()=>{if(uid&&shown!==today())paint();},30000);   // new day while the page is open
+if(location.hash==='#add')$('new').focus();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('today-sw.js',{scope:'./today.html'}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
