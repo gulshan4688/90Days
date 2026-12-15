@@ -49,6 +49,7 @@ input[type=checkbox]:checked{background-color:var(--green);background-image:url(
 .empty{color:var(--muted);padding:26px 0;margin:0}
 .lnk{background:none;border:0;color:var(--green);font-weight:600;min-height:44px;padding:0 2px;text-decoration:underline;text-underline-offset:3px}
 .btn{min-height:46px;border-radius:10px;border:1px solid #b9c5be;background:#fff;padding:0 16px}
+.out{display:grid;place-items:center;text-decoration:none;color:inherit}
 .go{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
 #add{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:10px 0 max(10px,env(safe-area-inset-bottom));z-index:2}
 #add .in{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
@@ -83,10 +84,12 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--muted)}label.f>*{font-si
   <form id="add"><div class="in"><input id="new" maxlength="500" placeholder="Add a task" aria-label="New task" autocomplete="off" enterkeyhint="done"><select id="when" aria-label="When"><option value="0">Today</option><option value="1">Tomorrow</option><option value="">No date</option></select><button class="btn go">Add</button></div></form>
 </section>
 
-<form id="login" class="in" hidden><p>Sign in with the same email and password as your DSA tracker.</p>
+<form id="login" class="in" hidden><p id="lintro">Sign in with the same email and password as your DSA tracker.</p>
   <label class="f">Email<input id="email" type="email" autocomplete="username" required></label>
   <label class="f">Password<input id="pw" type="password" autocomplete="current-password" required></label>
-  <button class="btn go">Sign in</button><p id="lerr" class="err" role="alert"></p></form>
+  <button class="btn go" id="lgo">Sign in</button><p id="lerr" class="err" role="alert"></p>
+  <button type="button" class="lnk" id="lmode">New here? Create an account</button>
+  <a class="btn out" id="ltrack" href="./">Move to DSA tracker</a></form>
 
 <dialog id="dlg" aria-label="Edit task"><form method="dialog">
   <label class="f">Task<input id="eTitle" maxlength="500" required></label>
@@ -293,16 +296,34 @@ $('retry').onclick=sync;
 /* ---------- sign-in, shared with index.html ---------- */
 function open(id){if(uid===id)return;uid=id;store.set('today-user',id);readLocal();$('login').hidden=true;$('app').hidden=false;paint();}
 function signedOut(){uid=null;T={};dirty=new Set();store.del('today-user');if($('dlg').open)$('dlg').close();$('app').hidden=true;$('login').hidden=false;$('head').textContent='Today';$('bar').firstElementChild.style.width=0;}
+let signUp=false;
+const lsay=(m,good)=>{$('lerr').textContent=m;$('lerr').className=good?'':'err';};
+function loginMode(up){
+  signUp=up;lsay('');$('lgo').textContent=up?'Create account':'Sign in';
+  $('lintro').textContent=up?'One account works for both this page and the DSA tracker. Use a password of at least 6 characters.':'Sign in with the same email and password as your DSA tracker.';
+  $('lmode').textContent=up?'Already have an account? Sign in':'New here? Create an account';
+  $('pw').autocomplete=up?'new-password':'current-password';
+}
+$('lmode').onclick=()=>{loginMode(!signUp);$('email').focus();};
 $('login').onsubmit=async e=>{
-  e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('lerr').textContent='';
-  try{if(!sb)throw 0;const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});if(error)$('lerr').textContent=error.message;else $('pw').value='';}
-  catch(x){$('lerr').textContent='Could not connect. Check your internet and try again.';}
-  b.disabled=false;
+  e.preventDefault();const b=$('lgo'),email=$('email').value.trim(),password=$('pw').value;
+  if(signUp&&password.length<6){lsay('Password must be at least 6 characters.');return;}
+  b.disabled=$('lmode').disabled=true;lsay(signUp?'Creating your account…':'Signing in…',true);
+  try{
+    if(!sb)throw new Error('fetch');
+    const {data,error}=signUp?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    $('pw').value='';
+    if(data.session)loginMode(false);   // signed in: onAuthStateChange opens the tasks
+    else if(data.user&&data.user.identities&&!data.user.identities.length){loginMode(false);lsay('This email already has an account. Sign in instead.');}
+    else{loginMode(false);lsay('Almost done. Open the confirmation link sent to '+email+', then sign in here.',true);}
+  }catch(x){const m=x.message||'';lsay(/invalid login/i.test(m)?'Wrong email or password.':!navigator.onLine||/fetch|network|load failed/i.test(m)?'Could not connect. Check your internet and try again.':m);}
+  b.disabled=$('lmode').disabled=false;
 };
 $('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const lastUser=store.get('today-user');if(lastUser){open(lastUser);say('Loading…');}
 if(window.supabase){
-  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{   // deferred: Supabase calls inside this callback can deadlock
     if(s){const fresh=uid!==s.user.id;open(s.user.id);if(fresh||ev==='INITIAL_SESSION'||ev==='SIGNED_IN')sync();}
     else if(ev==='SIGNED_OUT'||navigator.onLine||!uid)signedOut();
