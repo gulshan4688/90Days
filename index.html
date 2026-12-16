@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title> BADSHAH — 90-Day Interview Prep</title>
+<title>BADSHAH — 90-Day Interview Prep</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M12 22l11 10 9-16 9 16 11-10-5 22H17z' fill='%23ffd34d'/%3E%3Crect x='17' y='47' width='30' height='5' rx='2' fill='%23ffd34d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" hrebtn btn-primaryf="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e1524;--surf:#141d30;--surf2:#1a2539;--line:#24314b;--text:#e2e8f3;--muted:#8794ad;--acc:#5b93ff;--ok:#43b883;--warn:#e0a23b;--bad:#e2655d;
@@ -41,6 +42,8 @@ p{margin:0}
 .btn.on{border-color:var(--ok);color:var(--ok)}
 .btn.sm{padding:3px 9px;font-size:12.5px}
 .btn.bad{color:var(--bad)}
+.btn.go{background:#15803d;border-color:#15803d;color:#fff}
+.btn.go:hover{background:#166534;border-color:#166534}
 input[type=date],input[type=search],input[type=text],input[type=number],select,textarea{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
 textarea{width:100%;min-height:160px;resize:vertical}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px}
@@ -125,7 +128,9 @@ textarea{width:100%;min-height:160px;resize:vertical}
 [hidden]{display:none!important}
 nav{order:2}
 .steps .steprow{grid-template-columns:minmax(0,1fr) auto;white-space:nowrap}
-#addTop{order:3;margin-left:auto}
+.topbtns{order:3;margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.topbtns .btn{white-space:nowrap}
+@media (min-width:721px){.topin{gap:10px}nav button{padding:6px 7px}}
 body.out nav,body.out #addTop{display:none}
 input[type=email],input[type=password],input[type=url]{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
 .lnk{all:unset;cursor:pointer;color:var(--acc)}
@@ -205,7 +210,7 @@ details.ed summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:
 @media (max-width:720px){
   .topin{gap:6px 14px;padding-top:10px;padding-bottom:6px}
   nav{width:100%;margin:0 -6px;order:3}
-  #addTop{order:2;margin-left:auto}
+  .topbtns{order:2}
   main{padding:20px 14px 80px}
   h1{font-size:21px}
   .stats{gap:16px 24px}
@@ -307,12 +312,10 @@ body.pitch #addTop{display:none}
     <button data-act="nav" data-view="companies">Search by Companies</button>
     <button data-act="nav" data-view="topics">Search by Topic</button>
   </nav>
-  <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-      <button class="btn pri sm" id="addTop" data-act="addq">Add question</button>
-      <button class="btn btn-primary" onclick="window.open('https://gulshan4688.github.io/90Days/today', '_blank')"> Go To Tasks
-      </button>  
+  <div class="topbtns">
+    <button class="btn pri sm" id="addTop" data-act="addq">Add question</button>
+    <button class="btn go sm" onclick="window.open('https://gulshan4688.github.io/90Days/today', '_blank')">Go To Tasks</button>
   </div>
-  
 </div></header>
 <main id="main" tabindex="-1"></main>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox" id="mbox"></div></div>
